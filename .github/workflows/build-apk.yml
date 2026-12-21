@@ -1,0 +1,52 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar ImageMagick e baixar vendors locais
+        run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          mkdir -p www/vendor www/icons
+          curl -fsSL "https://cdn.tailwindcss.com" -o www/vendor/tailwindcss.min.js
+          curl -fsSL "https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" -o www/vendor/lucide.min.js
+          curl -fsSL "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" -o www/vendor/html2canvas.min.js
+
+      - name: Gerar icon-192.png e icon-512.png do ícone enviado
+        run: |
+          convert assets/1001003453.png -resize 192x192! www/icon-192.png
+          convert assets/1001003453.png -resize 512x512! www/icon-512.png
+          cp www/icon-192.png www/icons/icon-192.png
+          cp www/icon-512.png www/icons/icon-512.png
+
+      - name: Setup Capacitor Android
+        run: |
+          npm ci || npm install
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TechFix-OS-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

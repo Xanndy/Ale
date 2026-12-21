@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TechFix OS — Gestão de Assistência Técnica</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <script src="vendor/tailwindcss.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <script src="vendor/lucide.min.js"></script>
+  <script src="vendor/html2canvas.min.js"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 16px !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 9999px; }
+    body { -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col md:flex-row">
+  <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 border-r border-slate-800 z-30">
+    <div class="flex items-center justify-between gap-2 px-4 h-16 border-b border-slate-800">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/30 shrink-0">
+          <i data-lucide="smartphone" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="brand-title-desktop" class="font-bold text-sm tracking-tight text-white truncate">TechFix OS</h1>
+          <p id="brand-phone-desktop" class="text-[11px] text-slate-400 truncate">Assistência & Bancada</p>
+        </div>
+      </div>
+      <button onclick="openShopSettingsModal()" title="Editar Nome e Contato da Assistência" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-sky-400 shrink-0 transition-colors">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <nav class="flex-1 px-3 py-4 space-y-1" id="desktop-nav">
+      <button onclick="navigate('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        Visão Geral
+      </button>
+      <button onclick="navigate('orders')" data-tab="orders" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        <i data-lucide="wrench" class="w-4 h-4"></i>
+        Ordens de Serviço
+      </button>
+      <button onclick="navigate('warranty')" data-tab="warranty" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        Garantias
+      </button>
+      <button onclick="navigate('clients')" data-tab="clients" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        Clientes
+      </button>
+      <button onclick="navigate('finance')" data-tab="finance" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        <i data-lucide="wallet" class="w-4 h-4"></i>
+        Financeiro
+      </button>
+      <button onclick="navigate('reset')" data-tab="reset" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        Reset & Dados
+      </button>
+    </nav>
+    <div class="p-4 border-t border-slate-800 space-y-2">
+      <button onclick="openNewOSModal()" class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm py-2.5 px-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        Nova Ordem (OS)
+      </button>
+      <button onclick="openShopSettingsModal()" class="w-full flex items-center justify-center gap-1.5 text-xs text-slate-300 hover:text-sky-400 py-1.5 transition-colors">
+        <i data-lucide="store" class="w-3.5 h-3.5"></i>
+        Dados da Assistência
+      </button>
+      <button onclick="navigate('reset')" class="w-full flex items-center justify-center gap-1.5 text-xs text-rose-400 hover:text-rose-300 py-1 transition-colors">
+        <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+        Central de Reset
+      </button>
+    </div>
+  </aside>
+
+  <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-20 md:pb-6">
+    <header class="sticky top-0 z-20 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-4 md:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 md:hidden min-w-0">
+        <button type="button" onclick="openShopSettingsModal()" title="Editar Nome e Telefone da Assistência" aria-label="Editar Nome e Telefone da Assistência" class="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-500 flex items-center justify-center shrink-0 transition-colors cursor-pointer">
+          <i data-lucide="smartphone" class="w-4 h-4 text-white"></i>
+        </button>
+        <span id="brand-title-mobile" class="font-bold text-sm text-white truncate max-w-[110px]">TechFix OS</span>
+      </div>
+      <div class="relative flex-1 max-w-md">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="global-search" type="text" oninput="handleSearch(this.value)" placeholder="Buscar cliente, aparelho, OS ou WhatsApp..."
+          class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 rounded-xl pl-9 pr-4 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none transition-colors" />
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openNewOSModal()" class="md:hidden flex items-center gap-1 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-2.5 py-2 rounded-xl shadow">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          OS
+        </button>
+      </div>
+    </header>
+
+    <main id="app-view" class="flex-1 px-4 md:px-8 py-6 max-w-7xl w-full mx-auto space-y-6"></main>
+  </div>
+
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 grid grid-cols-6 h-16 z-30" id="mobile-nav">
+    <button onclick="navigate('dashboard')" data-tab="dashboard" class="mob-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
+      <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      Início
+    </button>
+    <button onclick="navigate('orders')" data-tab="orders" class="mob-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
+      <i data-lucide="wrench" class="w-4 h-4"></i>
+      OS
+    </button>
+    <button onclick="navigate('warranty')" data-tab="warranty" class="mob-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
+      <i data-lucide="shield-check" class="w-4 h-4"></i>
+      Garantia
+    </button>
+    <button onclick="navigate('clients')" data-tab="clients" class="mob-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
+      <i data-lucide="users" class="w-4 h-4"></i>
+      Clientes
+    </button>
+    <button onclick="navigate('finance')" data-tab="finance" class="mob-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
+      <i data-lucide="wallet" class="w-4 h-4"></i>
+      Caixa
+    </button>
+    <button onclick="navigate('reset')" data-tab="reset" class="mob-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium">
+      <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+      Reset
+    </button>
+  </nav>
+
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-3 md:p-6 overflow-y-auto">
+    <div id="modal-box" class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl"></div>
+  </div>
+
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 hidden bg-emerald-600 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <span id="toast-msg">Salvo com sucesso!</span>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
